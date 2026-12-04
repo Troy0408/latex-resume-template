@@ -1,11 +1,11 @@
-# 广东工业大学集成电路学院简历模板（XeLaTeX）
+# 广东工业大学集成电路学院简历模板（Word 与 XeLaTeX）
 
 [![Build Status](https://github.com/Troy0408/latex-resume-template/actions/workflows/example.yml/badge.svg)](https://github.com/Troy0408/latex-resume-template/actions/workflows/example.yml)
 [![License: MIT](https://img.shields.io/github/license/Troy0408/latex-resume-template)](LICENSE)
 ![XeLaTeX](https://img.shields.io/badge/Engine-XeLaTeX-2B579A)
-[![Overleaf Ready](https://img.shields.io/badge/Overleaf-Ready-47A141)](#方式一overleaf-在线编辑推荐零配置)
+[![Overleaf Ready](https://img.shields.io/badge/Overleaf-Ready-47A141)](#overleaf-在线编辑)
 
-面向**广东工业大学集成电路学院**学生设计的单页 A4 XeLaTeX 简历模板，同时适用于**毕业生校招、在校找实习、课题组/实验室面试、学院学生部门或社团纳新**等多元场景，其他工科专业亦可直接改用。支持 Overleaf 在线编辑与本地编译，直接调用 TeX Live 内置开源字体，默认附带一套广工集成电路学院本科生虚构示例（[examples/resume.pdf](examples/resume.pdf)）。
+面向**广东工业大学集成电路学院**学生设计的单页 A4 简历模板，适用于校招、实习、课题组面试和学生组织纳新，其他工科专业也可使用。可直接编辑 Word，或使用 XeLaTeX 在线或本地编译。两个版本均附广工集成电路学院本科生的虚构示例。
 
 | <a href="examples/resume.pdf"><img src="images/preview.png" alt="广东工业大学集成电路学院单页中文技术简历预览，个人信息右侧为灰色可选证件照示意图" width="660" /></a> |
 | :---: |
@@ -39,7 +39,23 @@
 
 ## 快速开始
 
-### 方式一：Overleaf 在线编辑（推荐，零配置）
+| 入口 | 适用情况 |
+| --- | --- |
+| [Word 直接编辑](#word-直接编辑) | 下载一个可编辑文件，在 Word 中填写和导出 PDF。 |
+| [AI 问答生成](#ai-问答生成) | 把旧简历或零散经历交给 AI，经核对后生成 Word、LaTeX PDF 或两者。 |
+| [LaTeX / Overleaf](#latex--overleaf) | 在 Overleaf 或本地编辑 TeX 源文件并编译。 |
+
+### Word 直接编辑
+
+[下载 Word 模板](examples/resume.docx?raw=true)，打开后替换虚构的个人信息和经历，按需删除整个板块。编辑原段落可以保留标题图标、日期右对齐和项目符号。需要证件照时，右键点击右上角的灰色示意图，选择 **更改图片**。不使用证件照时，选中示意图后按 **Delete**。填写后在 Word 中选择 **文件 → 另存为 → PDF** 即可导出。
+
+### AI 问答生成
+
+打开 [AI 使用指南](docs/ai-guide.md)，复制提示词并附上已有资料。AI 会集中补问关键缺项，请你确认内容，再运行脚本。Word 输出无需 TeX；没有 XeLaTeX 时，可以把脚本生成的源码 ZIP 上传到 Overleaf 编译。指南也包含纯聊天环境的做法。
+
+### LaTeX / Overleaf
+
+#### Overleaf 在线编辑
 
 大多数同学只需要修改 `resume-zh_CN.tex` 和 `texs/sections.tex` 两个文件即可完成个人简历：
 
@@ -48,7 +64,7 @@
 3. 打开左上角 **Menu**，将 **Main document** 设为 `resume-zh_CN.tex`，将 **Compiler** 切换为 **XeLaTeX**，并选择包含 `fontawesome6` 的较新 TeX Live 版本（参考 [Overleaf 编译设置文档](https://docs.overleaf.com/getting-started/recompiling-your-project/selecting-a-tex-live-version-and-latex-compiler)）。
 4. 修改 `resume-zh_CN.tex`（个人信息与照片开关）与 `texs/sections.tex`（经历与模块），点击 **Recompile** 下载 PDF。
 
-### 方式二：本地编译（XeLaTeX）
+#### 本地编译（XeLaTeX）
 
 已在 Windows（TeX Live 2026）与 Linux 容器（TeX Live 2025）下验证。完整版 TeX Live 已包含全部依赖；精简安装需具备 `fontspec`、`xeCJK`、`fontawesome6`、`graphicx`、`geometry`、`xcolor`、`titlesec`、`enumitem`、`hyperref`、`bookmark`、`accsupp` 及下方[授权与字体](#授权与字体)所列字体。命令均在项目根目录执行：
 
@@ -82,12 +98,18 @@ latex-resume-template/
 │   └── fonts.tex                   # 中西文字体与实际文本映射设置
 ├── examples/
 │   ├── preview.tex                 # 带灰色证件照示意图的展示入口
+│   ├── resume-data.json            # AI 与生成脚本使用的虚构资料
+│   ├── resume.docx                 # 可编辑 Word 模板
 │   └── resume.pdf                  # 展示版 PDF
+├── docs/ai-guide.md                # AI 提示词、输入字段与生成命令
+├── scripts/                        # 共用生成入口与 Word 排版
+├── AGENTS.md                       # 项目内 AI 操作指引
 ├── images/
 │   ├── preview.png                 # README 展示用的示例预览图
-│   ├── photo-placeholder.png       # 灰色人物框，仅展示版使用
+│   ├── photo-placeholder.png       # PDF 展示版与 Word 模板的可选证件照示意图
+│   ├── word-icons/                 # Word 内嵌图标
 │   └── photo.{jpg,jpeg,png}        # 个人证件照放置位置（已加入 .gitignore）
-├── build/                          # 本地编译输出目录（已加入 .gitignore）
+├── build/                          # 编译产物与个人资料目录（已加入 .gitignore）
 ├── .github/workflows/example.yml   # GitHub Actions 自动编译与文本检查
 ├── Makefile                        # 本地编译、更新预览图与清理快捷命令
 ├── .editorconfig                   # 编辑器编码与缩进规范
@@ -167,6 +189,8 @@ latex-resume-template/
 
 ## 维护与预览更新
 
+更新 Word 示例时，从仓库根目录运行 `python scripts/build_resume.py examples/resume-data.json --format docx`，核对生成的文件后替换 `examples/resume.docx`。修改虚构示例事实时，请同步更新 `examples/resume-data.json` 和 LaTeX 样例。
+
 <details>
 <summary>展开查看：刷新示例 PDF、预览图与 CI 检查说明</summary>
 
@@ -205,5 +229,6 @@ pdftotext -layout -enc UTF-8 build/preview.pdf -
 | 中文正文、标题、斜体 | Fandol 宋、黑、楷 | GPL，附字体例外（见 [Fandol 说明](https://mirrors.ctan.org/fonts/fandol/README)） |
 | 西文与数字 | TeX Gyre Termes | [GUST Font License](https://ctan.org/pkg/tex-gyre) |
 | 标题与联系方式图标 | Font Awesome 6 Free | 字体为 SIL OFL 1.1，LaTeX 宏包为 LPPL 1.3c（见 [fontawesome6 说明](https://ctan.org/pkg/fontawesome6)） |
+| Word 内嵌图标 | 由 Font Awesome 6 Free 字体导出的 PNG | 源字体为 SIL OFL 1.1，见 [Font Awesome Free 授权](https://fontawesome.com/license/free) |
 
 上游默认使用 Adobe 中文字体并随仓库分发图标字体文件；本版通过 `stys/fonts.tex` 保留宋体正文、黑体强调、楷体专业与学历的分工，直接调用发行版中的字体与图标宏包。自选其他字体时，请按该字体的许可核对 PDF 嵌入与字体文件再分发条件。
