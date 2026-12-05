@@ -12,17 +12,64 @@ permissions:
   contents: read
 
 jobs:
+  cli-check:
+    runs-on: ubuntu-24.04
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with:
+          python-version: "3.12"
+      - name: Check CLI, Overleaf zip, and Word pipeline
+        run: |
+          python3 scripts/cli.py doctor
+          python3 scripts/cli.py overleaf-zip --output build/resume-overleaf.zip
+          python3 - <<'PY'
+          import zipfile
+          with zipfile.ZipFile("build/resume-overleaf.zip") as zf:
+              names = set(zf.namelist())
+          expected = {
+              "LICENSE",
+              "images/README.txt",
+              "resume-zh_CN.tex",
+              "resume.cls",
+              "stys/fonts.tex",
+              "texs/header_with_photo.tex",
+              "texs/sections.tex",
+          }
+          assert names == expected, f"Unexpected zip contents: {sorted(names)}"
+          PY
+          python3 -m pip install -r requirements.txt
+          python3 scripts/build_resume.py examples/resume-data.json --format docx --out-dir build/docx-smoke
+          test -s build/docx-smoke/resume.docx
+      - uses: actions/upload-artifact@v4
+        with:
+          name: overleaf-zip
+          path: build/resume-overleaf.zip
+
   example:
+    needs: cli-check
     runs-on: ubuntu-24.04
     # TeX Live 2025 historic release
     container: texlive/texlive@sha256:dbd65d778eb83de9b45fb0a8deb3afe44cbbaba2272e4e1e644e94dda52c7109
     steps:
       - uses: actions/checkout@v4
+      - uses: actions/download-artifact@v4
+        with:
+          name: overleaf-zip
+          path: build
       - name: Compile the default example
         run: |
           fmtutil-sys --byfmt xelatex
           latexmk -xelatex -interaction=nonstopmode -halt-on-error -file-line-error -outdir=build -jobname=resume resume-zh_CN.tex
           latexmk -xelatex -interaction=nonstopmode -halt-on-error -file-line-error -outdir=build -jobname=preview examples/preview.tex
+      - name: Verify pdfLaTeX friendly guard
+        run: |
+          mkdir -p build/pdflatex-check
+          if pdflatex -interaction=nonstopmode -output-directory=build/pdflatex-check resume-zh_CN.tex; then
+            echo "Expected pdflatex to fail with XeLaTeX guard"
+            exit 1
+          fi
+          grep -Fq 'Please compile this template with XeLaTeX' build/pdflatex-check/resume-zh_CN.log
       - name: Smoke-test photo, GitHub, and website header fields
         run: |
           mkdir -p build
@@ -72,7 +119,18 @@ jobs:
       - name: Install PDF inspection tools
         run: |
           apt-get update -qq
-          apt-get install -y --no-install-recommends poppler-utils poppler-data
+          apt-get install -y --no-install-recommends poppler-utils poppler-data unzip
+      - name: Verify Overleaf zip standalone build
+        run: |
+          export LC_ALL=C
+          mkdir -p build/overleaf-smoke
+          unzip -q build/resume-overleaf.zip -d build/overleaf-smoke
+          (
+            cd build/overleaf-smoke
+            latexmk -xelatex -interaction=nonstopmode -halt-on-error -file-line-error -jobname=resume resume-zh_CN.tex
+          )
+          pdfinfo build/overleaf-smoke/resume.pdf | grep -Eq '^Pages:[[:space:]]+1$'
+          ! grep -Eq 'Overfull \\hbox|Missing character' build/overleaf-smoke/resume.log
       - name: Check the example page count and text
         run: |
           export LC_ALL=C

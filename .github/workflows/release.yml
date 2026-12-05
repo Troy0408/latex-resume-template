@@ -1,0 +1,119 @@
+name: Release resume assets
+
+on:
+  push:
+    tags:
+      - "v*"
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+jobs:
+  package-assets:
+    runs-on: ubuntu-24.04
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with:
+          python-version: "3.12"
+      - name: Package Overleaf zip and verify Word generation
+        run: |
+          python3 scripts/cli.py overleaf-zip --output release-assets/resume-overleaf.zip
+          python3 - <<'PY'
+          import zipfile
+          with zipfile.ZipFile("release-assets/resume-overleaf.zip") as zf:
+              names = set(zf.namelist())
+          expected = {
+              "LICENSE",
+              "images/README.txt",
+              "resume-zh_CN.tex",
+              "resume.cls",
+              "stys/fonts.tex",
+              "texs/header_with_photo.tex",
+              "texs/sections.tex",
+          }
+          assert names == expected, f"Unexpected zip contents: {sorted(names)}"
+          PY
+          python3 -m pip install -r requirements.txt
+          python3 scripts/build_resume.py examples/resume-data.json --format docx --out-dir build/release-docx-smoke
+          test -s build/release-docx-smoke/resume.docx
+          cp examples/resume.docx release-assets/resume-word-template.docx
+      - uses: actions/upload-artifact@v4
+        with:
+          name: packaged-assets
+          path: release-assets
+
+  build-and-verify-pdf:
+    needs: package-assets
+    runs-on: ubuntu-24.04
+    # TeX Live 2025 historic release
+    container: texlive/texlive@sha256:dbd65d778eb83de9b45fb0a8deb3afe44cbbaba2272e4e1e644e94dda52c7109
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/download-artifact@v4
+        with:
+          name: packaged-assets
+          path: release-assets
+      - name: Install inspection and unzip tools
+        run: |
+          apt-get update -qq
+          apt-get install -y --no-install-recommends poppler-utils poppler-data unzip
+      - name: Verify Overleaf zip and build example PDF
+        run: |
+          export LC_ALL=C
+          fmtutil-sys --byfmt xelatex
+          mkdir -p build/overleaf-verify
+          unzip -q release-assets/resume-overleaf.zip -d build/overleaf-verify
+          (
+            cd build/overleaf-verify
+            latexmk -xelatex -interaction=nonstopmode -halt-on-error -file-line-error -jobname=resume resume-zh_CN.tex
+          )
+          pdfinfo build/overleaf-verify/resume.pdf | grep -Eq '^Pages:[[:space:]]+1$'
+          ! grep -Eq 'Overfull \\hbox|Missing character' build/overleaf-verify/resume.log
+
+          latexmk -xelatex -interaction=nonstopmode -halt-on-error -file-line-error -outdir=build -jobname=preview examples/preview.tex
+          pdfinfo build/preview.pdf | grep -Eq '^Pages:[[:space:]]+1$'
+          ! grep -Eq 'Overfull \\hbox|Missing character' build/preview.log
+          cp build/preview.pdf release-assets/resume-example.pdf
+      - uses: actions/upload-artifact@v4
+        with:
+          name: example-pdf
+          path: release-assets/resume-example.pdf
+
+  publish-release:
+    needs:
+      - package-assets
+      - build-and-verify-pdf
+    if: startsWith(github.ref, 'refs/tags/v')
+    runs-on: ubuntu-24.04
+    permissions:
+      contents: write
+    steps:
+      - uses: actions/download-artifact@v4
+        with:
+          name: packaged-assets
+          path: release-assets
+      - uses: actions/download-artifact@v4
+        with:
+          name: example-pdf
+          path: release-assets
+      - name: Publish GitHub Release
+        uses: softprops/action-gh-release@v2
+        with:
+          files: |
+            release-assets/resume-word-template.docx
+            release-assets/resume-example.pdf
+            release-assets/resume-overleaf.zip
+          body: |
+            ### 附件说明
+
+            - `resume-word-template.docx`：可直接在 Microsoft Word / WPS Office 中编辑的简历模板（含广工集成电路学院示例与内嵌图标）。
+            - `resume-example.pdf`：单页 A4 排版效果示例 PDF。
+            - `resume-overleaf.zip`：极简 Overleaf 源码包（仅包含编译必需的 `.tex` / `.cls` 文件与 `images/README.txt`）。
+
+            ### Overleaf 一键打开（已预设 XeLaTeX）
+
+            https://www.overleaf.com/docs?snip_uri=https://github.com/Troy0408/latex-resume-template/releases/latest/download/resume-overleaf.zip&engine=xelatex
+
+            > **隐私提醒**：若使用 GitHub 存放个人简历，请务必将仓库设为 **Private（私有）**，避免手机号、邮箱与证件照公开暴露。

@@ -13,6 +13,10 @@
 \RequirePackage{bookmark}
 \RequirePackage{accsupp}
 \hypersetup{hidelinks}
+\RequirePackage{iftex}
+\ifXeTeX\else
+  \ClassError{resume}{Please compile this template with XeLaTeX (not pdfLaTeX/LuaLaTeX)}{In Overleaf, open Menu -> Compiler and select XeLaTeX. Locally, run: python scripts/cli.py compile}
+\fi
 \input{stys/fonts.tex}
 
 % 10pt 正文沿用 article 的 12pt 基线，再适度放宽中文续行。
