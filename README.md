@@ -23,9 +23,6 @@
 | **追求标准 LaTeX 排版，不想装本地环境** | [Overleaf 在线编辑](#overleaf-在线编辑) | [在 Overleaf 中一键打开（已预设 XeLaTeX）](https://www.overleaf.com/docs?snip_uri=https://github.com/Troy0408/latex-resume-template/releases/latest/download/resume-overleaf.zip&engine=xelatex) · [下载极简源码包](https://github.com/Troy0408/latex-resume-template/releases/latest/download/resume-overleaf.zip) |
 | **已有本地 TeX 环境，或想通过命令行管理** | [本地编译](#本地编译) | `python scripts/cli.py doctor` 与 `python scripts/cli.py compile` |
 
-> [!TIP]
-> 如果仓库尚未发布首个 Release 标签，上方「仓库直链备用」与 `Code → Download ZIP` 均立即可用。
-
 ### Word 与 WPS 直接编辑
 
 适合希望下载即改、无需接触任何代码或 LaTeX 的同学，同时兼容 **Microsoft Word** 与 **WPS Office**：
@@ -55,7 +52,7 @@
 
 #### 方式 B：手动上传极简源码包
 
-1. 下载 [resume-overleaf.zip](https://github.com/Troy0408/latex-resume-template/releases/latest/download/resume-overleaf.zip)（仅包含编译必需的 `.tex`/`.cls` 文件与 `images/README.txt`；若尚未发布 Release，也可点击仓库右上角 **Code → Download ZIP**）。
+1. 下载 [resume-overleaf.zip](https://github.com/Troy0408/latex-resume-template/releases/latest/download/resume-overleaf.zip)（仅包含编译必需的 `.tex`/`.cls` 文件与 `images/README.txt`；也可点击仓库右上角 **Code → Download ZIP**）。
 2. 在 Overleaf 中选择 **New Project → Upload Project** 上传 ZIP。
 3. 打开左上角 **Menu**：确认 **Main document** 为 `resume-zh_CN.tex`，并将 **Compiler** 切换为 **XeLaTeX**，TeX Live 版本选择包含 `fontawesome6` 的较新版本（参考 [Overleaf 编译设置文档](https://docs.overleaf.com/getting-started/recompiling-your-project/selecting-a-tex-live-version-and-latex-compiler)）。
 4. 如需证件照，将个人照片上传到 `images/` 目录并命名为 `photo.jpg`、`photo.jpeg` 或 `photo.png`；不用照片时无需上传任何图片，直接编译会自动收起照片栏。
